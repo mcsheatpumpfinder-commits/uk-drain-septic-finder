@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-serif: Outfit, "Segoe UI", sans-serif;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-paper: #f4f7fb;
+  --color-paper-2: #ffffff;
+  --color-line: #d5e0ea;
+  --color-navy: #0f2744;
+  --color-navy-deep: #0a1c33;
+  --color-emerald: #047857;
+  --color-emerald-deep: #065f46;
+  --color-emerald-soft: #e7f6f1;
+  --color-blue: #1e4f8a;
+  --color-blue-soft: #e7f0fa;
+  --color-slate-soft: #e8eef5;
+  --color-gold: #8a6414;
+  --color-gold-soft: #fbf3d7;
+  --color-gold-line: #e3cc8e;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+}
+
+dialog {
+  margin: auto;
+  max-width: calc(100% - 1.5rem);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgba(15, 39, 68, 0.66);
+}
+
+::selection {
+  background: #d7efe6;
+}
+
+.hero-wash {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(30, 79, 138, 0.12), transparent 34%),
+    radial-gradient(circle at 96% 0%, rgba(4, 120, 87, 0.14), transparent 30%),
+    linear-gradient(180deg, #e7eef6 0%, rgba(244, 247, 251, 0) 100%);
+}
