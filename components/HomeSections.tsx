@@ -149,10 +149,10 @@ export function AreaIndex({
           {groups.map((group) =>
             collapsible ? (
               <details key={group.region.slug} className="group rounded-3xl border border-stone-200 bg-white">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4 [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0 font-serif text-xl leading-tight text-ink sm:text-2xl">{group.region.name}</span>
-                  <span className="flex shrink-0 items-center gap-3">
-                    <span className="text-right text-sm font-semibold text-ink-soft">{regionCountLabel(group.region)}</span>
+                <summary className="flex min-h-14 cursor-pointer list-none flex-col items-stretch gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-4 [&::-webkit-details-marker]:hidden">
+                  <span className="font-serif text-xl leading-tight text-ink sm:min-w-0 sm:text-2xl">{group.region.name}</span>
+                  <span className="flex items-center justify-between gap-3 sm:shrink-0 sm:justify-end">
+                    <span className="text-left text-sm font-semibold leading-snug text-ink-soft sm:text-right">{regionCountLabel(group.region)}</span>
                     <Chevron />
                   </span>
                 </summary>
@@ -174,13 +174,13 @@ export function AreaIndex({
               </details>
             ) : (
               <article key={group.region.slug} className="rounded-3xl border border-stone-200 bg-white p-5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-serif text-2xl text-ink">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                  <h3 className="font-serif text-2xl leading-tight text-ink">
                     <Link href={areaHref(group.region.slug)} className="hover:text-moss-deep">
                       {group.region.name}
                     </Link>
                   </h3>
-                  <p className="text-right text-sm font-semibold text-ink-soft">{regionCountLabel(group.region)}</p>
+                  <p className="text-sm font-semibold leading-snug text-ink-soft sm:text-right">{regionCountLabel(group.region)}</p>
                 </div>
                 {group.towns.length > 0 ? (
                   <TownList towns={group.towns} />

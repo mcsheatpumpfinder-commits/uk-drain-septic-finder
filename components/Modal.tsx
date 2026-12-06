@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export function Modal({
   title,
@@ -14,6 +15,11 @@ export function Modal({
   footer?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -29,9 +35,11 @@ export function Modal({
       dialog.removeEventListener("close", handleClose);
       if (dialog.open) dialog.close();
     };
-  }, [onClose]);
+  }, [onClose, mounted]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <dialog
       ref={ref}
       aria-labelledby="dialog-title"
@@ -42,13 +50,13 @@ export function Modal({
     >
       <div className="flex h-full max-h-[100dvh] min-h-0 flex-col bg-paper-2 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl sm:shadow-2xl">
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line/80 px-5 py-4">
-          <h2 id="dialog-title" className="font-serif text-3xl leading-tight text-ink">
+          <h2 id="dialog-title" className="min-w-0 font-serif text-2xl leading-tight text-ink sm:text-3xl">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-ink-soft hover:bg-paper"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-ink-soft hover:bg-paper"
           >
             Close
           </button>
@@ -68,6 +76,7 @@ export function Modal({
           </div>
         ) : null}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

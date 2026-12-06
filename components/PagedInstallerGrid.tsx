@@ -39,7 +39,7 @@ export function PagedInstallerGrid({
             onClick={() => setVisible((count) => count + INSTALLER_PAGE_SIZE)}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-moss px-5 text-sm font-semibold text-white hover:bg-moss-deep"
           >
-            Show Next 12 Installers
+            Show next 12 specialists
           </button>
         </div>
       ) : null}

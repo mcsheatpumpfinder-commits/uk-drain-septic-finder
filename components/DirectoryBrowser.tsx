@@ -62,7 +62,8 @@ export function DirectoryBrowser({
     const node = heroQuote.current;
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => {
-      setShowMobileQuote(!entry.isIntersecting);
+      const scrolledPast = entry.boundingClientRect.top < 0;
+      setShowMobileQuote(!entry.isIntersecting && scrolledPast);
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -304,8 +305,8 @@ function FilterToggle({
       onClick={onClick}
       className={
         pressed
-          ? "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-moss-deep px-4 text-sm font-semibold text-white sm:w-auto"
-          : "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-sm font-semibold text-ink hover:border-moss sm:w-auto"
+          ? "inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full bg-moss-deep px-4 text-center text-sm font-semibold text-white"
+          : "inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-center text-sm font-semibold text-ink hover:border-moss"
       }
     >
       <span
