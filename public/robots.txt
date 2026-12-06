@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ukdrainsepticfinder.co.uk/sitemap.xml

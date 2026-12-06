@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getDirectory } from "@/lib/companies";
+import { AREA_INDEX_MINIMUM, areaHref } from "@/lib/area-seo";
+import { getDirectory } from "@/lib/installers";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const { companies, areas } = getDirectory();
+  const { installers, areas } = getDirectory();
   const lastModified = new Date();
 
   const pages: MetadataRoute.Sitemap = [
@@ -16,28 +17,54 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${siteUrl}/upgrade`,
+      url: `${siteUrl}/areas`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/binding-rules`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/services`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/featured-placement`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.4,
     },
+    {
+      url: `${siteUrl}/upgrade`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
   ];
 
-  for (const area of areas) {
+  // Company profiles are served at /installer/[slug]. There is no /company/[slug] route.
+  for (const installer of installers) {
     pages.push({
-      url: `${siteUrl}/location/${area.slug}`,
+      url: `${siteUrl}/installer/${installer.slug}`,
       lastModified,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: installer.featured ? 0.7 : 0.6,
     });
   }
 
-  for (const company of companies) {
+  for (const area of areas) {
+    if (area.count < AREA_INDEX_MINIMUM) continue;
     pages.push({
-      url: `${siteUrl}/company/${company.slug}`,
+      url: `${siteUrl}${areaHref(area.slug)}`,
       lastModified,
       changeFrequency: "weekly",
-      priority: company.featured ? 0.7 : 0.6,
+      priority: area.kind === "region" ? 0.85 : 0.8,
     });
   }
 

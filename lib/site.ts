@@ -11,6 +11,7 @@ export const listingsEmail = "listings@ukdrainsepticfinder.co.uk";
 
 export const web3formsAccessKey = "c95085bf-626f-487f-8355-b39b32fd20df";
 
-export const stripePaymentLink = "https://buy.stripe.com/9B6eVd8fAbGi1H1fzSdIA01";
-
-export const featuredPriceLabel = "£49/month";
+export function formSubject(detail: string): string {
+  const trimmed = detail.trim();
+  return trimmed.startsWith(siteName) ? trimmed : `${siteName} — ${trimmed}`;
+}

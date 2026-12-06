@@ -1,4 +1,4 @@
-import { web3formsAccessKey } from "./site";
+import { formSubject, web3formsAccessKey } from "./site";
 
 type Web3FormFields = Record<string, string>;
 
@@ -18,6 +18,7 @@ export async function submitWeb3Form(fields: Web3FormFields): Promise<void> {
       access_key: web3formsAccessKey,
       botcheck: "",
       ...fields,
+      subject: formSubject(fields.subject || "Enquiry"),
     }),
   });
 

@@ -1,4 +1,4 @@
-import type { Company, ServiceFilter } from "./types";
+import type { Installer, ServiceFilter } from "./types";
 
 export function slugify(value: string): string {
   return value
@@ -19,17 +19,48 @@ export function isMissing(value: string): boolean {
   const normalised = value.trim().toLowerCase();
   return (
     !normalised ||
-    ["n/a", "na", "none", "-", "not listed", "not available", "unknown", "null"].includes(normalised)
+    [
+      "n/a",
+      "na",
+      "none",
+      "-",
+      "not listed",
+      "area not listed",
+      "not available",
+      "unknown",
+      "null",
+    ].includes(normalised)
   );
 }
 
-export function primaryPhone(phone: string): string {
-  const match = phone.match(/(?:\+44|0)(?:\s*\d){9,10}/);
-  return match ? match[0].replace(/\s+/g, " ").trim() : "";
+/**
+ * Collapse location labels so duplicate town pages are not created.
+ * "Bournemouth area" → "Bournemouth". "Kilsyth, Glasgow" → "Kilsyth".
+ */
+export function normalizePlaceName(value: string): string {
+  let trimmed = value.trim().replace(/\s+/g, " ");
+  const comma = trimmed.indexOf(",");
+  if (comma !== -1) trimmed = trimmed.slice(0, comma).trim();
+  trimmed = trimmed.replace(/\s+area$/i, "").trim();
+  if (!trimmed || isMissing(trimmed)) return "";
+  return trimmed;
+}
+
+export function installerPlaceLine(installer: { town: string; county?: string; regionLabel: string }): string {
+  const town = normalizePlaceName(installer.town);
+  const county = installer.county && !isMissing(installer.county) ? installer.county.trim() : "";
+  const region = isMissing(installer.regionLabel) ? "" : installer.regionLabel.trim();
+  const place = [town, county && county.toLowerCase() !== town.toLowerCase() ? county : ""]
+    .filter(Boolean)
+    .join(", ");
+  if (!region || region.toLowerCase() === county.toLowerCase() || region.toLowerCase() === town.toLowerCase()) {
+    return place || region;
+  }
+  return [place, region].filter(Boolean).join(" · ");
 }
 
 export function toTelHref(phone: string): string {
-  const compact = primaryPhone(phone).replace(/[^\d+]/g, "");
+  const compact = phone.replace(/[^\d+]/g, "");
   if (!compact) return "";
   if (compact.startsWith("+")) return `tel:${compact}`;
   if (compact.startsWith("00")) return `tel:+${compact.slice(2)}`;
@@ -48,6 +79,10 @@ export function websiteHref(value: string): string {
   return `https://${trimmed}`;
 }
 
+export function installerWebsite(installer: { websiteUrl?: string; website?: string }): string {
+  return installer.websiteUrl || installer.website || "";
+}
+
 export function websiteLabel(value: string): string {
   try {
     return new URL(value).host.replace(/^www\./, "");
@@ -56,120 +91,93 @@ export function websiteLabel(value: string): string {
   }
 }
 
-export function coverageLabel(company: Pick<Company, "county" | "region">): string {
-  if (!company.county) return company.region;
-  if (!company.region || company.county.toLowerCase() === company.region.toLowerCase()) return company.county;
-  return `${company.county} · ${company.region}`;
+export function placeAliases(name: string): string[] {
+  const aliases = [name];
+  const upon = name.match(/^(.+?) upon /i);
+  if (upon && upon[1].length >= 5) aliases.push(upon[1]);
+  const byThe = name.match(/^(.+?)-by-the-/i);
+  if (byThe && byThe[1].length >= 5) aliases.push(byThe[1]);
+  const on = name.match(/^(.+?)-on-/i);
+  if (on && on[1].length >= 5) aliases.push(on[1]);
+  return [...new Set(aliases)];
 }
 
-export function compareCompanies<T extends { featured: boolean; name: string }>(a: T, b: T): number {
-  if (a.featured !== b.featured) return a.featured ? -1 : 1;
+export function textMentionsPlace(text: string, placeName: string): boolean {
+  if (!text || !placeName) return false;
+  return placeAliases(placeName).some((alias) => {
+    const escaped = alias
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/[\s-]+/g, "[\\s-]+");
+    const pattern = new RegExp(`(?:^|[^A-Za-z0-9])${escaped}(?=$|[^A-Za-z0-9])`, "gi");
+    for (const match of text.matchAll(pattern)) {
+      const index = match.index ?? 0;
+      const window = text.slice(Math.max(0, index - 16), index + alias.length + 8);
+      if (/^durham$/i.test(alias) && /county[\s-]+durham/i.test(window)) continue;
+      return true;
+    }
+    return false;
+  });
+}
+
+export function compareInstallers<T extends { featured?: boolean; isFeatured?: boolean; name: string }>(
+  a: T,
+  b: T,
+) {
+  const aPinned = Boolean(a.isFeatured ?? a.featured);
+  const bPinned = Boolean(b.isFeatured ?? b.featured);
+  if (aPinned !== bPinned) return aPinned ? -1 : 1;
   return a.name.localeCompare(b.name, "en-GB");
 }
 
-export function hasService(company: Pick<Company, ServiceFilter>, service: ServiceFilter): boolean {
-  return company[service];
-}
-
-const SERVICE_PHRASES: { source: string; key: ServiceFilter }[] = [
-  { source: "sewage treatment plants?(?:\\s*/\\s*general binding rules)?", key: "treatment" },
-  { source: "general binding rules", key: "treatment" },
-  { source: "treatment plants?", key: "treatment" },
-  { source: "septic tank emptying", key: "septic" },
-  { source: "septic tanks?", key: "septic" },
-  { source: "cctv drain surveys?", key: "cctv" },
-  { source: "\\bcctv\\b", key: "cctv" },
-  { source: "emergency unblocking", key: "unblocking" },
-  { source: "drain unblocking", key: "unblocking" },
-  { source: "\\bunblocking\\b", key: "unblocking" },
-];
-
-function boundaryMatch(text: string, term: string): boolean {
-  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[\s-]+/g, "[\\s-]+");
-  if (!escaped) return false;
-  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "i").test(text);
-}
-
-function haystack(company: Company): string {
-  return [
-    company.name,
-    company.town,
-    ...company.townNames,
-    company.county,
-    company.region,
-    company.postcode,
-    company.services,
-  ].join(" ");
-}
-
-function extractServiceQuery(query: string): { services: ServiceFilter[]; remainder: string } {
-  let remainder = ` ${query.toLowerCase()} `;
-  const services = new Set<ServiceFilter>();
-  for (const phrase of SERVICE_PHRASES) {
-    remainder = remainder.replace(new RegExp(phrase.source, "gi"), () => {
-      services.add(phrase.key);
-      return " ";
-    });
-  }
-  return {
-    services: [...services],
-    remainder: remainder.replace(/\s+/g, " ").trim(),
-  };
-}
-
-function matchesRemainder(company: Company, remainder: string): boolean {
-  const normalised = remainder.trim().toLowerCase().replace(/\s+/g, " ");
-  if (!normalised) return true;
-  const compactQuery = normalised.replace(/\s+/g, "");
-  const compactPostcode = company.postcode.toLowerCase().replace(/\s+/g, "");
-  if (compactQuery.length >= 2 && compactPostcode.includes(compactQuery)) return true;
-  const text = haystack(company);
-  if (boundaryMatch(text, normalised)) return true;
-  const words = normalised.split(" ").filter((word) => word.length >= 2);
-  return words.length > 0 && words.every((word) => boundaryMatch(text, word) || compactPostcode.includes(word));
-}
-
-export function filterCompanies(
-  companies: Company[],
+export function filterInstallers(
+  installers: Installer[],
   query: string,
-  emergencyOnly: boolean,
-  septicOrTreatmentOnly: boolean,
-  services: ServiceFilter[],
-): Company[] {
-  const extracted = extractServiceQuery(query);
+  emergencyOnly = false,
+  licensedOnly = false,
+  services: ServiceFilter[] = [],
+): Installer[] {
+  const normalised = query.trim().toLowerCase().replace(/\s+/g, " ");
+  const compactQuery = normalised.replace(/\s+/g, "");
+  const term = normalised.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[\s-]+/g, "[\\s-]+");
+  const termPattern = term ? new RegExp(`(?:^|[^a-z0-9])${term}(?=$|[^a-z0-9])`, "i") : null;
 
-  return companies
-    .filter((company) => {
-      if (emergencyOnly && !company.emergency) return false;
-      if (septicOrTreatmentOnly && !(company.septic || company.treatment)) return false;
-      if (services.length > 0 && !services.some((service) => hasService(company, service))) return false;
-      if (extracted.services.some((service) => !hasService(company, service))) return false;
-      return matchesRemainder(company, extracted.remainder);
+  return installers
+    .filter((installer) => {
+      if (emergencyOnly && !installer.emergency) return false;
+      if (licensedOnly && !installer.licensed) return false;
+      if (services.length > 0 && !services.some((service) => installer[service])) return false;
+      if (!normalised || !termPattern) return true;
+      const haystack = [
+        installer.name,
+        installer.town,
+        ...installer.townNames,
+        installer.county,
+        installer.regionLabel,
+        ...installer.regions,
+        installer.postcode,
+        installer.services,
+        installer.licence,
+      ].join(" ");
+      if (termPattern.test(haystack)) return true;
+      const compactPostcode = installer.postcode.toLowerCase().replace(/\s+/g, "");
+      return compactQuery.length >= 2 && compactPostcode.includes(compactQuery);
     })
-    .sort(compareCompanies);
+    .sort(compareInstallers);
+}
+
+export function listingCardSummary(summary: string): string {
+  return summary.replace(/\s+/g, " ").replace(/;\s*/g, ", ").trim();
 }
 
 export function initials(name: string): string {
   const words = name
     .replace(/&/g, " ")
     .split(/[^A-Za-z0-9]+/)
-    .filter((word) => word && !/^(ltd|limited|and|the|of|co|uk)$/i.test(word));
+    .filter((word) => word && !/^(ltd|limited|and|the|of|co)$/i.test(word));
   const letters = words.slice(0, 2).map((word) => word[0]?.toUpperCase() ?? "");
   return letters.join("") || "DS";
 }
 
-export function offersUnblocking(services: string): boolean {
-  return /unblock|blocked drains?|blockage|emergency drain/i.test(services);
-}
-
-export function offersCctv(services: string): boolean {
-  return /\bcctv\b/i.test(services);
-}
-
-export function offersSeptic(services: string): boolean {
-  return /\bseptic\b/i.test(services);
-}
-
-export function offersTreatment(services: string): boolean {
-  return /treatment plant|sewage treatment|general binding rules/i.test(services);
+export function cn(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter(Boolean).join(" ");
 }

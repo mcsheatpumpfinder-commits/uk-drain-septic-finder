@@ -1,17 +1,18 @@
-import { featuredPriceLabel, stripePaymentLink } from "@/lib/site";
+import Link from "next/link";
 
-export function UpgradeNowButton({ className }: { className?: string }) {
+export function UpgradeNowButton({ className, slug }: { className?: string; slug?: string }) {
+  const href = slug
+    ? `/featured-placement?installer=${encodeURIComponent(slug)}`
+    : "/featured-placement";
   return (
-    <a
-      href={stripePaymentLink}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      href={href}
       className={
         className ??
-        "inline-flex min-h-12 items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-navy"
+        "inline-flex min-h-12 items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep"
       }
     >
-      Upgrade Now ({featuredPriceLabel})
-    </a>
+      Request featured placement
+    </Link>
   );
 }

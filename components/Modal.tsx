@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export function Modal({
   title,
   onClose,
   children,
+  footer,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  footer?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -33,14 +35,14 @@ export function Modal({
     <dialog
       ref={ref}
       aria-labelledby="dialog-title"
-      className="w-[min(36rem,calc(100%-1.5rem))] text-ink"
+      className="text-ink"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-3xl bg-paper-2 p-5 shadow-2xl sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="dialog-title" className="text-3xl font-semibold leading-tight text-ink">
+      <div className="flex h-full max-h-[100dvh] min-h-0 flex-col bg-paper-2 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl sm:shadow-2xl">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line/80 px-5 py-4">
+          <h2 id="dialog-title" className="font-serif text-3xl leading-tight text-ink">
             {title}
           </h2>
           <button
@@ -51,7 +53,20 @@ export function Modal({
             Close
           </button>
         </div>
-        <div className="mt-5">{children}</div>
+        <div
+          className={
+            footer
+              ? "max-h-[calc(100dvh-14rem)] min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+              : "max-h-[calc(100dvh-7rem)] min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+          }
+        >
+          {children}
+        </div>
+        {footer ? (
+          <div className="shrink-0 border-t border-line bg-paper-2 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </dialog>
   );

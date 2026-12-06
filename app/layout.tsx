@@ -1,52 +1,70 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { siteDescription, siteName, siteUrl } from "@/lib/site";
+import { homeownerEmail, listingsEmail, siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
+
+const display = Fraunces({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const body = Source_Sans_3({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: siteName,
+  url: siteUrl,
+  email: homeownerEmail,
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      email: homeownerEmail,
+      contactType: "customer support",
+      areaServed: "GB",
+      availableLanguage: "English",
+    },
+    {
+      "@type": "ContactPoint",
+      email: listingsEmail,
+      contactType: "listing claims and updates",
+      areaServed: "GB",
+      availableLanguage: "English",
+    },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Find Drain, Septic and Sewage Treatment Specialists in the UK",
+    default: "Find drain, septic and sewage treatment specialists in the UK",
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
-  icons: { icon: "/icon.svg" },
-  openGraph: {
-    title: siteName,
-    description: siteDescription,
-    url: siteUrl,
-    siteName,
-    locale: "en_GB",
-    type: "website",
-  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: siteName,
-    url: siteUrl,
-    description: siteDescription,
-  };
-
   return (
-    <html lang="en-GB" data-scroll-behavior="smooth" className="h-full antialiased">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html
+      lang="en-GB"
+      data-scroll-behavior="smooth"
+      className={`${display.variable} ${body.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <a
           href="#content"
-          className="absolute left-4 top-4 z-50 -translate-y-24 rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white focus:translate-y-0"
+          className="absolute left-4 top-4 z-50 -translate-y-24 rounded-full bg-moss-deep px-4 py-2 text-sm font-semibold text-white focus:translate-y-0"
         >
           Skip to content
         </a>

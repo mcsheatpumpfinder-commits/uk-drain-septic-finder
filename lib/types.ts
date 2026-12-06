@@ -1,17 +1,21 @@
 export type ServiceFilter = "unblocking" | "cctv" | "septic" | "treatment";
 
-export type Company = {
+export type Installer = {
   slug: string;
   name: string;
   town: string;
   townNames: string[];
   county: string;
-  region: string;
+  regions: string[];
+  regionLabel: string;
   postcode: string;
+  latitude: number | null;
+  longitude: number | null;
   phone: string;
   phoneHref: string;
-  email: string;
   website: string;
+  websiteUrl: string;
+  email: string;
   services: string;
   serviceList: string[];
   emergency: boolean;
@@ -19,10 +23,13 @@ export type Company = {
   cctv: boolean;
   septic: boolean;
   treatment: boolean;
-  license: string;
+  licence: string;
   licensed: boolean;
   featured: boolean;
+  isFeatured: boolean;
   verified: boolean;
+  summary: string;
+  sourceFile: string;
   serviceAreas: { name: string; slug: string }[];
 };
 
@@ -31,6 +38,8 @@ export type Area = {
   slug: string;
   kind: "town" | "region";
   count: number;
+  emergency: number;
+  licensed: number;
 };
 
 export type RegionGroup = {
@@ -42,12 +51,12 @@ export type DirectoryStats = {
   total: number;
   emergency: number;
   licensed: number;
-  verified: number;
   featured: number;
+  verified: number;
 };
 
 export type Directory = {
-  companies: Company[];
+  installers: Installer[];
   areas: Area[];
   groups: RegionGroup[];
   otherAreas: Area[];
