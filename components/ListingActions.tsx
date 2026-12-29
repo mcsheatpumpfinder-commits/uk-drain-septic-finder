@@ -8,6 +8,7 @@ import type { Installer } from "@/lib/types";
 import { submitWeb3Form } from "@/lib/web3forms";
 import { Modal } from "./Modal";
 import { QuoteButton } from "./QuoteModal";
+import { PayFeaturedButton } from "./PayFeaturedButton";
 import { UpgradeNowButton } from "./UpgradeNowButton";
 
 const fieldClass =
@@ -75,8 +76,9 @@ export function ListingActions({
           {claimStatus === "sent" ? (
             <Confirmation
               title={`Claim request sent for ${installer.name}.`}
-              body="Thanks. Your details are in our inbox. We'll use the email address you entered to confirm you represent this listing. Featured placement is requested by enquiry."
+              body="Thanks. Your details are in our inbox. We'll use the email address you entered to confirm you represent this listing."
             >
+              <PayFeaturedButton className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep" />
               <UpgradeNowButton
                 slug={installer.slug}
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep"
@@ -136,12 +138,13 @@ export function ListingActions({
             >
               <p className="rounded-2xl bg-gold-soft px-4 py-3 text-sm leading-6 text-gold">
                 A featured listing is pinned above standard results wherever this specialist appears,
-                with a gold Verified &amp; Featured badge. {FEATURED_FOUNDING_OFFER} There is no checkout
-                on this page.
+                with a gold Verified &amp; Featured badge. {FEATURED_FOUNDING_OFFER}
               </p>
+              <PayFeaturedButton className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep" />
+              <p className="text-sm font-semibold text-ink">Questions first? Send an enquiry</p>
               <UpgradeNowButton
                 slug={installer.slug}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-gold-line bg-gold-soft px-6 text-sm font-semibold text-gold hover:border-gold"
               />
               <Field label="Your name" name="name" autoComplete="name" />
               <Field label="Work email" name="email" type="email" autoComplete="email" />
