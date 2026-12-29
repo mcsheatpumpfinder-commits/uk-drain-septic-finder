@@ -2,17 +2,14 @@ import Link from "next/link";
 import { AreaInstallerBrowser } from "@/components/AreaInstallerBrowser";
 import { FeaturedSpotPrompt } from "@/components/FeaturedSpotPrompt";
 import { HomeownerGuide } from "@/components/HomeownerGuide";
-import { InstallerCard } from "@/components/InstallerCard";
 import { LocationQuote } from "@/components/LocationQuote";
 import { QuoteButton } from "@/components/QuoteModal";
 import {
   areaHref,
-  areaIsIndexable,
   areaPageDescription,
   areaPageTitle,
   bindingRulesHref,
   getNearbyAreas,
-  getNearestServingInstallers,
   servicesHref,
 } from "@/lib/area-seo";
 import { getDirectory, getInstallersForArea, getParentCounty } from "@/lib/installers";
@@ -23,9 +20,6 @@ import type { Area, Installer } from "@/lib/types";
 export function AreaDirectory({ area }: { area: Area }) {
   const directory = getDirectory();
   const local = getInstallersForArea(area);
-  const thin = !areaIsIndexable(area);
-  const nearest = thin ? getNearestServingInstallers(area) : [];
-  const shown = thin ? nearest : local;
   const parent = getParentCounty(area);
   const group = directory.groups.find((item) => item.region.slug === area.slug);
   const nearby = getNearbyAreas(area);
@@ -34,7 +28,7 @@ export function AreaDirectory({ area }: { area: Area }) {
     slug: item.region.slug,
   }));
   const prefill = quotePrefill(area);
-  const description = areaPageDescription(area.name, area.count);
+  const description = areaPageDescription(area.name, local.length);
   const title = areaPageTitle(area.name);
   const faqs = areaFaqs(area, local);
   const schema = {
@@ -45,8 +39,8 @@ export function AreaDirectory({ area }: { area: Area }) {
     url: `${siteUrl}${areaHref(area.slug)}`,
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: shown.length,
-      itemListElement: shown.map((installer, index) => ({
+      numberOfItems: local.length,
+      itemListElement: local.map((installer, index) => ({
         "@type": "ListItem",
         position: index + 1,
         url: `${siteUrl}/installer/${installer.slug}`,
@@ -119,7 +113,7 @@ export function AreaDirectory({ area }: { area: Area }) {
         </p>
       ) : null}
       <div className="mt-5">
-        <LocationQuote town={area.name} prefill={prefill} installers={shown} />
+        <LocationQuote town={area.name} prefill={prefill} installers={local} />
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -137,45 +131,12 @@ export function AreaDirectory({ area }: { area: Area }) {
         </Link>
       </div>
 
-      {thin ? (
-        <section className="mt-10" aria-labelledby="nearest-installers">
-          <h2 id="nearest-installers" className="font-serif text-3xl text-ink">
-            Nearest licensed specialists serving {area.name}
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-soft">
-            {area.name} has fewer than two specialists listed directly. These licensed firms cover the
-            same region or a neighbouring area, with featured listings first.
-          </p>
-          {nearest.length > 0 ? (
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {nearest.map((installer) => (
-                <InstallerCard key={installer.slug} installer={installer} quoteInstallers={toQuoteOptions(nearest)} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-sm leading-6 text-ink-soft">
-              No licensed specialist is listed in the surrounding region yet. Send a quote request and we
-              will reply about specialists who cover the wider area.
-            </p>
-          )}
-          <div className="mt-5">
-            <QuoteButton
-              prefill={prefill}
-              installers={toQuoteOptions(nearest.length > 0 ? nearest : local)}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep"
-            >
-              Get 3 Free Local Quotes
-            </QuoteButton>
-          </div>
-        </section>
-      ) : (
-        <AreaInstallerBrowser
-          installers={directory.installers}
-          scope={local}
-          counties={counties}
-          placeName={area.name}
-        />
-      )}
+      <AreaInstallerBrowser
+        installers={directory.installers}
+        scope={local}
+        counties={counties}
+        placeName={area.name}
+      />
 
       {group && group.towns.length > 0 ? (
         <section className="mt-10">
@@ -220,7 +181,7 @@ export function AreaDirectory({ area }: { area: Area }) {
           <div className="mt-5">
             <QuoteButton
               prefill={prefill}
-              installers={toQuoteOptions(shown)}
+              installers={toQuoteOptions(local)}
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep"
             >
               Get 3 Free Local Quotes
