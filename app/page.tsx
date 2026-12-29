@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: {
     absolute: "UK Drain & Septic Finder | Emergency Unblocking, CCTV Surveys and Septic Tank Emptying",
   },
+  alternates: { canonical: "/" },
 };
 
 export default function HomePage() {
