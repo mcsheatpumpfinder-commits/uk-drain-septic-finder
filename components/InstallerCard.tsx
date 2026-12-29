@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { initials, installerPlaceLine, installerWebsite, listingCardSummary } from "@/lib/format";
+import { initials, installerPlaceLine, installerWebsite, listingBlurb } from "@/lib/format";
 import { installerQuotePrefill, type QuoteInstallerOption } from "@/lib/quotes";
 import type { Installer } from "@/lib/types";
 import { credentialPills } from "./Badges";
@@ -20,7 +20,7 @@ export function InstallerCard({
   const websiteUrl = featured ? installerWebsite(installer) : "";
   const quotePrefill = installerQuotePrefill(installer);
   const options = quoteOptionsFor(installer, place, quoteInstallers);
-  const summary = installer.summary ? listingCardSummary(installer.summary) : "";
+  const summary = listingBlurb(installer);
   const pills = credentialPills(installer);
 
   return (

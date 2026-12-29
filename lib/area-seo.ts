@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AREA_INDEX_MINIMUM, areaHref, areaPageDescription, areaPageTitle } from "./area-paths";
-import { compareInstallers } from "./format";
 import { getDirectory, getInstallersForArea, getParentCounty } from "./installers";
 import { milesBetween } from "./nearby";
 import type { Area, Installer } from "./types";
@@ -16,7 +15,6 @@ export {
 
 const NEARBY_MIN = 6;
 const NEARBY_MAX = 8;
-const NEAREST_INSTALLER_LIMIT = 6;
 
 type Point = { latitude: number; longitude: number };
 
@@ -77,36 +75,6 @@ function takeNearby(origin: Area, candidates: Area[]): Area[] {
   const chosen = new Set(ranked.map((candidate) => candidate.slug));
   const thinner = candidates.filter((candidate) => candidate.count >= 1 && !chosen.has(candidate.slug));
   return [...ranked, ...rankByDistance(origin, thinner)].slice(0, NEARBY_MAX);
-}
-
-export function getNearestServingInstallers(area: Area, limit = NEAREST_INSTALLER_LIMIT): Installer[] {
-  const parent = getParentCounty(area);
-  const sources: Installer[][] = [getInstallersForArea(area)];
-  if (parent && parent.slug !== area.slug) sources.push(getInstallersForArea(parent));
-  const excluded = new Set([area.slug, parent?.slug].filter((slug): slug is string => Boolean(slug)));
-  const regions = getDirectory()
-    .groups.map((group) => group.region)
-    .filter((region) => !excluded.has(region.slug) && region.count >= 1);
-  for (const region of rankByDistance(area, regions)) {
-    sources.push(getInstallersForArea(region));
-  }
-
-  const seen = new Set<string>();
-  const pool: Installer[] = [];
-  const take = (predicate: (installer: Installer) => boolean) => {
-    for (const source of sources) {
-      for (const installer of source.filter(predicate).sort(compareInstallers)) {
-        if (seen.has(installer.slug)) continue;
-        seen.add(installer.slug);
-        pool.push(installer);
-        if (pool.length >= limit) return;
-      }
-    }
-  };
-
-  take((installer) => installer.licensed);
-  if (pool.length < limit) take((installer) => installer.verified);
-  return pool.sort(compareInstallers).slice(0, limit);
 }
 
 function rankByDistance(origin: Area, candidates: Area[]): Area[] {

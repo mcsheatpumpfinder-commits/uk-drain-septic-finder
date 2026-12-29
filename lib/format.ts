@@ -169,6 +169,26 @@ export function listingCardSummary(summary: string): string {
   return summary.replace(/\s+/g, " ").replace(/;\s*/g, ", ").trim();
 }
 
+/** True when two listing fields are the same copy after spacing and punctuation are ignored. */
+export function listingCopyMatches(left: string, right: string): boolean {
+  const normalise = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const a = normalise(left);
+  const b = normalise(right);
+  return Boolean(a) && a === b;
+}
+
+export function listingBlurb(installer: { summary: string; services: string }): string {
+  if (installer.summary && !listingCopyMatches(installer.summary, installer.services)) {
+    return listingCardSummary(installer.summary);
+  }
+  return listingCardSummary(installer.services || installer.summary);
+}
+
 export function initials(name: string): string {
   const words = name
     .replace(/&/g, " ")

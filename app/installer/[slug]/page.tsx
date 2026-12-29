@@ -9,7 +9,7 @@ import { ListingActions } from "@/components/ListingActions";
 import { ListingPitch } from "@/components/ListingPitch";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { areaHref } from "@/lib/area-paths";
-import { installerPlaceLine, installerWebsite, phoneE164, slugify } from "@/lib/format";
+import { installerPlaceLine, installerWebsite, listingCopyMatches, phoneE164, slugify } from "@/lib/format";
 import { getDirectory, getInstaller, getRelatedInstallers } from "@/lib/installers";
 import type { Installer } from "@/lib/types";
 
@@ -30,10 +30,11 @@ export async function generateMetadata({
   const installer = getInstaller(slug);
   if (!installer) notFound();
   const place = installer.town || installer.regionLabel || "the UK";
+  const blurb = installer.summary || installer.services;
   return {
     title: installer.name,
-    description: installer.summary
-      ? installer.summary.slice(0, 155)
+    description: blurb
+      ? blurb.slice(0, 155)
       : `${installer.name} is a drain and septic specialist in ${place}.`,
   };
 }
@@ -53,6 +54,8 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
   const related = getRelatedInstallers(installer);
   const place = installerPlaceLine(installer);
   const featured = installer.isFeatured || installer.featured;
+  const showSummary =
+    Boolean(installer.summary) && !listingCopyMatches(installer.summary, installer.services);
   const crumb = installer.townNames[0]
     ? { href: areaHref(slugify(installer.townNames[0])), label: installer.townNames[0] }
     : installer.regions[0]
@@ -63,7 +66,7 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
     "@context": "https://schema.org",
     "@type": "HomeAndConstructionBusiness",
     name: installer.name,
-    description: installer.summary || undefined,
+    description: installer.summary || installer.services || undefined,
     telephone: featured && installer.phone ? phoneE164(installer.phone) : undefined,
     email: featured && installer.email ? installer.email : undefined,
     url: featured && websiteUrl ? websiteUrl : undefined,
@@ -114,8 +117,23 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
           <div className="mt-4">
             <Badges installer={installer} />
           </div>
-          {installer.summary ? (
+          {showSummary ? (
             <p className="mt-6 text-base leading-8 text-ink">{installer.summary}</p>
+          ) : null}
+          {installer.serviceList.length > 0 ? (
+            <div className="mt-6">
+              <h2 className="text-sm font-semibold tracking-[0.12em] text-ink-soft uppercase">Services</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {installer.serviceList.map((service) => (
+                  <li
+                    key={service}
+                    className="inline-flex min-h-11 items-center rounded-full bg-white px-3 text-sm font-semibold text-moss-deep ring-1 ring-line"
+                  >
+                    {service}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
           {installer.serviceAreas.length > 0 ? (
             <div className="mt-6">

@@ -318,10 +318,14 @@ function extractCoveragePlaces(summary: string, installer: Installer): string[] 
 function installerServes(installer: Installer, area: Area): boolean {
   if (area.kind === "region") {
     if (installer.regions.some((region) => slugify(region) === area.slug)) return true;
-    return textMentionsPlace(installer.summary, area.name);
+    return listingMentionsPlace(installer, area.name);
   }
   if (installer.townNames.some((name) => slugify(name) === area.slug)) return true;
-  return textMentionsPlace(installer.summary, area.name);
+  return listingMentionsPlace(installer, area.name);
+}
+
+function listingMentionsPlace(installer: Installer, placeName: string): boolean {
+  return textMentionsPlace(installer.summary, placeName) || textMentionsPlace(installer.services, placeName);
 }
 
 function buildInstallers(): Installer[] {
@@ -354,7 +358,9 @@ function buildInstallers(): Installer[] {
     slugCounts.set(base, count + 1);
     const websiteUrl = websiteHref(cell(row, ["website", "website_url", "url", "web"]));
     const isFeatured = isYes(cell(row, ["featured", "is_featured", "isfeatured"]));
-    const services = cell(row, ["services_offered", "services", "summary", "description", "about"]);
+    const servicesOffered = cell(row, ["services_offered", "services"]);
+    const summaryRaw = cell(row, ["summary", "description", "about"]);
+    const services = servicesOffered || summaryRaw;
     const licenceRaw = cell(row, [
       "licence",
       "license",
@@ -362,7 +368,7 @@ function buildInstallers(): Installer[] {
       "ea_sepa_nrw_licence",
     ]);
     const licensed = !isMissing(licenceRaw);
-    const publicSummary = redactFreeListingCopy(services);
+    const publicSummary = isMissing(summaryRaw) ? "" : redactFreeListingCopy(summaryRaw);
 
     installers.push({
       slug: count === 0 ? base : `${base}-${count + 1}`,
@@ -432,7 +438,7 @@ export const getDirectory = cache((): Directory => {
   }
 
   for (const installer of installers) {
-    for (const place of extractCoveragePlaces(installer.summary, installer)) {
+    for (const place of extractCoveragePlaces(installer.summary || installer.services, installer)) {
       const slug = slugify(place);
       if (!slug || areaNames.has(slug) || aliases.has(slug)) continue;
       rememberArea(areaNames, aliases, place, inferCoverageKind(place));
