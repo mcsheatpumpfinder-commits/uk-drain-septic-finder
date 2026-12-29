@@ -558,5 +558,245 @@
   "DN68DG": {
     "latitude": 53.580896,
     "longitude": -1.175164
+  },
+  "CA130ST": {
+    "latitude": 54.596185,
+    "longitude": -3.409368
+  },
+  "LA62PG": {
+    "latitude": 54.19809,
+    "longitude": -2.659689
+  },
+  "NE464JH": {
+    "latitude": 54.977053,
+    "longitude": -2.08961
+  },
+  "YO113BT": {
+    "latitude": 54.235006,
+    "longitude": -0.400603
+  },
+  "TS95JZ": {
+    "latitude": 54.463265,
+    "longitude": -1.17867
+  },
+  "YO130DZ": {
+    "latitude": 54.366698,
+    "longitude": -0.502008
+  },
+  "YO611EY": {
+    "latitude": 54.065147,
+    "longitude": -1.092418
+  },
+  "LN96AU": {
+    "latitude": 53.199724,
+    "longitude": -0.10271
+  },
+  "DN312EL": {
+    "latitude": 53.567572,
+    "longitude": -0.099639
+  },
+  "NG348LQ": {
+    "latitude": 53.02802,
+    "longitude": -0.422447
+  },
+  "DN215BA": {
+    "latitude": 53.336055,
+    "longitude": -0.742524
+  },
+  "NG348GL": {
+    "latitude": 53.009769,
+    "longitude": -0.399532
+  },
+  "PE114UJ": {
+    "latitude": 52.902782,
+    "longitude": -0.213853
+  },
+  "TR182BA": {
+    "latitude": 50.126584,
+    "longitude": -5.534955
+  },
+  "TR140BY": {
+    "latitude": 50.220981,
+    "longitude": -5.326344
+  },
+  "TR36LG": {
+    "latitude": 50.219388,
+    "longitude": -5.102135
+  },
+  "EX328BN": {
+    "latitude": 51.080268,
+    "longitude": -4.052456
+  },
+  "EX168PZ": {
+    "latitude": 50.930439,
+    "longitude": -3.725406
+  },
+  "EX313JY": {
+    "latitude": 51.031952,
+    "longitude": -4.085106
+  },
+  "TA37BS": {
+    "latitude": 50.990843,
+    "longitude": -3.093874
+  },
+  "DT28BE": {
+    "latitude": 50.698371,
+    "longitude": -2.318285
+  },
+  "BH140RG": {
+    "latitude": 50.732782,
+    "longitude": -1.959005
+  },
+  "SY233SZ": {
+    "latitude": 52.405227,
+    "longitude": -4.049615
+  },
+  "SY245DP": {
+    "latitude": 52.459636,
+    "longitude": -3.939698
+  },
+  "SA726TD": {
+    "latitude": 51.694332,
+    "longitude": -4.952624
+  },
+  "SY217NA": {
+    "latitude": 52.661616,
+    "longitude": -3.157424
+  },
+  "NR293HS": {
+    "latitude": 52.661925,
+    "longitude": 1.663864
+  },
+  "PE344HY": {
+    "latitude": 52.764654,
+    "longitude": 0.317558
+  },
+  "PE380PF": {
+    "latitude": 52.524815,
+    "longitude": 0.410839
+  },
+  "IP309HX": {
+    "latitude": 52.235044,
+    "longitude": 0.769917
+  },
+  "IP39SX": {
+    "latitude": 52.033232,
+    "longitude": 1.210315
+  },
+  "NR347TQ": {
+    "latitude": 52.438951,
+    "longitude": 1.592484
+  },
+  "CM34LJ": {
+    "latitude": 51.706166,
+    "longitude": 0.59798
+  },
+  "CM74DF": {
+    "latitude": 51.948751,
+    "longitude": 0.52858
+  },
+  "SS178PU": {
+    "latitude": 51.527707,
+    "longitude": 0.393396
+  },
+  "EN106SX": {
+    "latitude": 51.741253,
+    "longitude": -0.001257
+  },
+  "WD48FR": {
+    "latitude": 51.717779,
+    "longitude": -0.445086
+  },
+  "AL72BH": {
+    "latitude": 51.798224,
+    "longitude": -0.182607
+  },
+  "AL22HG": {
+    "latitude": 51.724094,
+    "longitude": -0.351046
+  },
+  "SG13HW": {
+    "latitude": 51.912192,
+    "longitude": -0.209198
+  },
+  "LU61JN": {
+    "latitude": 51.889862,
+    "longitude": -0.526602
+  },
+  "HP135SH": {
+    "latitude": 51.63979,
+    "longitude": -0.755181
+  },
+  "DG13PH": {
+    "latitude": 55.089866,
+    "longitude": -3.562326
+  },
+  "TD13NG": {
+    "latitude": 55.620978,
+    "longitude": -2.874253
+  },
+  "IV88ND": {
+    "latitude": 57.549965,
+    "longitude": -4.260306
+  },
+  "KY113BZ": {
+    "latitude": 56.060611,
+    "longitude": -3.446956
+  },
+  "IV327LB": {
+    "latitude": 57.6263,
+    "longitude": -3.134858
+  },
+  "LN110WB": {
+    "latitude": 53.384346,
+    "longitude": -0.008398
+  },
+  "BA100JF": {
+    "latitude": 51.129852,
+    "longitude": -2.401732
+  },
+  "WD196FR": {
+    "latitude": 51.619303,
+    "longitude": -0.385631
+  },
+  "NR66BZ": {
+    "latitude": 52.661615,
+    "longitude": 1.286754
+  },
+  "IP270NZ": {
+    "latitude": 52.437711,
+    "longitude": 0.608542
+  },
+  "NR118LA": {
+    "latitude": 52.870653,
+    "longitude": 1.430411
+  },
+  "AL38HZ": {
+    "latitude": 51.83645,
+    "longitude": -0.461117
+  },
+  "SG142LF": {
+    "latitude": 51.782051,
+    "longitude": -0.102111
+  },
+  "AL71HG": {
+    "latitude": 51.802406,
+    "longitude": -0.191417
+  },
+  "NR293BX": {
+    "latitude": 52.692855,
+    "longitude": 1.555933
+  },
+  "CO58SU": {
+    "latitude": 51.79028,
+    "longitude": 0.942606
+  },
+  "NR147PX": {
+    "latitude": 52.577817,
+    "longitude": 1.342751
+  },
+  "SA699DY": {
+    "latitude": 51.715614,
+    "longitude": -4.732904
   }
 }
