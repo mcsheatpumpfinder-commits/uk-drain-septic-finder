@@ -1,3 +1,4 @@
+import { FEATURED_FOUNDING_OFFER } from "@/lib/featured-offer";
 import type { Installer } from "@/lib/types";
 
 const FEATURED_SPOTS_PER_TOWN = 2;
@@ -21,8 +22,8 @@ export function ListingPitch({
       <h2 className="mt-2 font-serif text-3xl text-ink">Are you {installer.name}?</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">
         Homeowners see the free listing above. Featured placement puts {installer.name} first in {place},
-        with a gold badge and a clickable phone number and website. Request it by enquiry. There is no
-        checkout on this site.
+        with a gold badge and a clickable phone number and website. {FEATURED_FOUNDING_OFFER} Request it
+        by enquiry. There is no checkout on this site.
       </p>
       <p className="mt-4 inline-flex rounded-full border border-gold-line bg-gold-soft px-3 py-1 text-sm font-semibold text-gold">
         {spotsLeft} of {FEATURED_SPOTS_PER_TOWN} featured spots left in {place}

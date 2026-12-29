@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FEATURED_FOUNDING_OFFER } from "@/lib/featured-offer";
 import { slugify } from "@/lib/format";
 import { formSubject, listingsEmail } from "@/lib/site";
 import { submitWeb3Form } from "@/lib/web3forms";
@@ -22,6 +23,7 @@ const featuredPoints = [
   "Featured & Verified badge on the card",
   "Direct phone number and website link",
   "Requested by enquiry. There is no checkout on this page",
+  FEATURED_FOUNDING_OFFER,
 ];
 
 export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
@@ -72,6 +74,9 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
         Every specialist can stay in UK Drain & Septic Finder for free. A featured listing is pinned
         above standard results and shows a phone number and website. Send an enquiry and we will
         confirm the listing with you. There is no payment link on this page.
+      </p>
+      <p className="mt-4 max-w-2xl rounded-2xl border border-gold-line bg-gold-soft px-4 py-3 text-base font-semibold leading-7 text-ink">
+        {FEATURED_FOUNDING_OFFER}
       </p>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
