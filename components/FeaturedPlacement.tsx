@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PayFeaturedButton } from "@/components/PayFeaturedButton";
 import { FEATURED_FOUNDING_OFFER } from "@/lib/featured-offer";
 import { slugify } from "@/lib/format";
 import { formSubject, listingsEmail } from "@/lib/site";
@@ -22,7 +23,7 @@ const featuredPoints = [
   "Pinned above free listings in town, region and search results",
   "Featured & Verified badge on the card",
   "Direct phone number and website link",
-  "Requested by enquiry. There is no checkout on this page",
+  "Pay online, or send an enquiry if you have questions first",
   FEATURED_FOUNDING_OFFER,
 ];
 
@@ -32,9 +33,11 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
   const [town, setTown] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
+  const [paid, setPaid] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const paidParam = params.get("paid") === "1";
     const installerParam = params.get("installer")?.trim() ?? "";
     const companyParam = params.get("company")?.trim() ?? "";
     const townParam = params.get("town")?.trim() ?? "";
@@ -52,6 +55,7 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
         })
       : undefined;
     const handle = window.setTimeout(() => {
+      if (paidParam) setPaid(true);
       if (townParam) setTown(townParam);
       if (!requested) return;
       if (!match) {
@@ -68,16 +72,26 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
     <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
       <p className="text-sm font-bold tracking-wide text-gold uppercase">For specialists</p>
       <h1 className="mt-3 max-w-3xl font-serif text-4xl text-ink sm:text-5xl">
-        Featured placement is requested by enquiry
+        Get featured placement
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
         Every specialist can stay in UK Drain & Septic Finder for free. A featured listing is pinned
-        above standard results and shows a phone number and website. Send an enquiry and we will
-        confirm the listing with you. There is no payment link on this page.
+        above standard results and shows a phone number and website.
       </p>
-      <p className="mt-4 max-w-2xl rounded-2xl border border-gold-line bg-gold-soft px-4 py-3 text-base font-semibold leading-7 text-ink">
-        {FEATURED_FOUNDING_OFFER}
-      </p>
+      {paid ? (
+        <p className="mt-4 max-w-2xl rounded-3xl bg-moss-soft px-5 py-4 text-base leading-7 text-ink">
+          Thanks – we&apos;ll make your listing featured within 1 working day. Questions:{" "}
+          <a className="font-semibold text-moss-deep" href={`mailto:${listingsEmail}`}>
+            {listingsEmail}
+          </a>
+        </p>
+      ) : null}
+      <div className="mt-4 flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center">
+        <p className="rounded-2xl border border-gold-line bg-gold-soft px-4 py-3 text-base font-semibold leading-7 text-ink">
+          {FEATURED_FOUNDING_OFFER}
+        </p>
+        <PayFeaturedButton className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep" />
+      </div>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <article className="rounded-3xl border border-line bg-white p-5">
@@ -109,6 +123,7 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
       ) : (
         <form
           className="mt-8 max-w-xl space-y-3"
+          id="featured-enquiry"
           onSubmit={async (event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
@@ -152,6 +167,7 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
             }
           }}
         >
+          <p className="text-base font-semibold text-ink">Questions first? Send an enquiry</p>
           <label className="block text-sm font-semibold text-ink" htmlFor="featured-business">
             Business name
             <input

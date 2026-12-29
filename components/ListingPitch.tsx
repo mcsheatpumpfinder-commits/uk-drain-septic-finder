@@ -1,3 +1,4 @@
+import { PayFeaturedButton } from "@/components/PayFeaturedButton";
 import { FEATURED_FOUNDING_OFFER } from "@/lib/featured-offer";
 import type { Installer } from "@/lib/types";
 
@@ -22,18 +23,15 @@ export function ListingPitch({
       <h2 className="mt-2 font-serif text-3xl text-ink">Are you {installer.name}?</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">
         Homeowners see the free listing above. Featured placement puts {installer.name} first in {place},
-        with a gold badge and a clickable phone number and website. {FEATURED_FOUNDING_OFFER} Request it
-        by enquiry. There is no checkout on this site.
+        with a gold badge and a clickable phone number and website. {FEATURED_FOUNDING_OFFER}
       </p>
       <p className="mt-4 inline-flex rounded-full border border-gold-line bg-gold-soft px-3 py-1 text-sm font-semibold text-gold">
         {spotsLeft} of {FEATURED_SPOTS_PER_TOWN} featured spots left in {place}
       </p>
-      <div className="mt-5">
-        <a
-          href={placementUrl}
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-moss px-5 text-sm font-semibold text-white hover:bg-moss-deep"
-        >
-          Request featured placement
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <PayFeaturedButton />
+        <a href={placementUrl} className="text-sm font-semibold text-moss-deep hover:underline">
+          Questions first? Send an enquiry
         </a>
       </div>
     </section>
