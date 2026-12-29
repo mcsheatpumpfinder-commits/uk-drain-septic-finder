@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useState, type ReactNode } from "react";
 import { installerQuotePrefill, toQuoteOptions, type QuoteInstallerOption } from "@/lib/quotes";
+import { FEATURED_FOUNDING_OFFER } from "@/lib/featured-offer";
 import { formSubject, listingsEmail } from "@/lib/site";
 import type { Installer } from "@/lib/types";
 import { submitWeb3Form } from "@/lib/web3forms";
@@ -135,7 +136,8 @@ export function ListingActions({
             >
               <p className="rounded-2xl bg-gold-soft px-4 py-3 text-sm leading-6 text-gold">
                 A featured listing is pinned above standard results wherever this specialist appears,
-                with a gold Verified &amp; Featured badge. There is no checkout on this page.
+                with a gold Verified &amp; Featured badge. {FEATURED_FOUNDING_OFFER} There is no checkout
+                on this page.
               </p>
               <UpgradeNowButton
                 slug={installer.slug}

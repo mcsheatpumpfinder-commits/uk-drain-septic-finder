@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FooterEmail } from "@/components/FooterEmail";
+import { FEATURED_FOUNDING_OFFER } from "@/lib/featured-offer";
 import { homeownerEmail, listingsEmail, siteName } from "@/lib/site";
 
 const emailClass =
@@ -56,6 +57,7 @@ export function Footer() {
                 Request featured placement
               </Link>
             </li>
+            <li className="max-w-xs pt-1 text-white/80">{FEATURED_FOUNDING_OFFER}</li>
             <li className="flex min-h-11 flex-wrap items-center gap-x-1">
               Listing claims: <FooterEmail email={listingsEmail} className={emailClass} />
             </li>
