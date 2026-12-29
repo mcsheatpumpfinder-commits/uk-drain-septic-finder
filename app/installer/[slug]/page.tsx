@@ -36,6 +36,7 @@ export async function generateMetadata({
     description: blurb
       ? blurb.slice(0, 155)
       : `${installer.name} is a drain and septic specialist in ${place}.`,
+    alternates: { canonical: `/installer/${installer.slug}` },
   };
 }
 
